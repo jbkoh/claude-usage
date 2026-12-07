@@ -1,0 +1,19 @@
+[package]
+name = "claude-usage-indicator"
+version = "0.2.0"
+edition = "2024"
+description = "Ubuntu/GNOME top-bar indicator showing Claude plan usage for several accounts"
+license = "MIT"
+
+[dependencies]
+gtk = "0.18"
+libappindicator = "0.9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "2", default-features = false, features = ["tls", "json"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

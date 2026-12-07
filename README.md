@@ -34,15 +34,20 @@ The indicator only reads the credentials; it never writes or renews them. The to
 
 ## Requirements
 
+To run it:
+
 - Ubuntu 22.04 or newer with the default GNOME desktop (X11 or Wayland).
 - The "Ubuntu AppIndicators" GNOME extension, which Ubuntu enables by default.
-- The system Python 3 (3.10+) with the GTK and AppIndicator bindings. They come with Ubuntu Desktop. If either is missing:
+- GTK3 and the Ayatana AppIndicator library, which come with Ubuntu Desktop.
+
+To build it:
+
+- Rust, installed with [rustup](https://rustup.rs).
+- The GTK3 development files:
 
   ```bash
-  sudo apt install python3-gi gir1.2-gtk-3.0 gir1.2-ayatanaappindicator3-0.1
+  sudo apt install libgtk-3-dev
   ```
-
-There are no pip dependencies. Run the script with `/usr/bin/python3` (the shebang already does): a virtualenv's Python usually can't see the system GTK bindings.
 
 ## Setting up several accounts
 
@@ -61,21 +66,21 @@ cd /path/to/claude-usage
 ./install.sh
 ```
 
-The installer checks the Python bindings, then:
+The installer builds the program (the first build takes a few minutes), then:
 
 - copies the indicator to `~/.local/share/claude-usage-indicator/`,
 - adds a `claude-usage-indicator` command in `~/.local/bin`,
 - adds "Claude Usage Indicator" to Activities and to the apps started at login (`~/.config/autostart`),
 - starts it, replacing a copy that is already running.
 
-Run `./install.sh` again after changing the code to install and restart the new version. Only one indicator runs at a time: starting a second one prints `already running` and exits.
+Run `./install.sh` again after changing the code to rebuild, install and restart it. Only one indicator runs at a time: starting a second one prints `already running` and exits.
 
 To stop it, choose **Quit** in its menu. To start it again, open "Claude Usage Indicator" from Activities or run `claude-usage-indicator &`.
 
 ### Uninstall
 
 ```bash
-pkill -f 'claude_usage_indicator\.py$'
+pkill -f '(^|/)claude-usage-indicator$'
 rm -r ~/.local/share/claude-usage-indicator
 rm ~/.local/bin/claude-usage-indicator \
    ~/.local/share/applications/claude-usage-indicator.desktop \
@@ -87,18 +92,18 @@ rm -r ~/.config/claude-usage-indicator    # only if you created a config file
 
 ```bash
 cd /path/to/claude-usage
-./claude_usage_indicator.py            # runs in the foreground; Ctrl+C or "Quit" stops it
+cargo run --release                   # runs in the foreground; Ctrl+C or "Quit" stops it
 ```
 
 To check what it sees without the top bar (handy when something looks wrong):
 
 ```bash
-./claude_usage_indicator.py --once     # or, once installed: claude-usage-indicator --once
+cargo run --release -- --once         # or, once installed: claude-usage-indicator --once
 ```
 
 ## Resource use
 
-Measured on Ubuntu 24.04 with two accounts: about 27 MB of memory (proportional set size), no CPU while idle, and roughly 0.05 s of CPU per refresh, which is two small HTTPS requests every 5 minutes. Memory stays flat over time.
+The indicator is a small Rust program (a 1.8 MB binary) using GTK3. Measured on Ubuntu 24.04 with two accounts: about 11 MB of memory (proportional set size; the 27 MB resident size is mostly GTK libraries shared with other programs), no CPU while idle, and under 0.01 s of CPU per refresh, which is two small HTTPS requests every 5 minutes. Memory stays flat over time: it was unchanged after 5,000 menu rebuilds, about 17 days of refreshes.
 
 ## Configuration (optional)
 
@@ -126,16 +131,17 @@ Short names keep the top bar compact. Restart the indicator after editing the fi
 | `⚠ not logged in (no .credentials.json)` | Log in with `CLAUDE_CONFIG_DIR=<dir> claude` and `/login`, or fix `config_dir` in the config file. |
 | `⚠ rate limited by the server, will retry` | The numbers from the last good refresh stay visible. Lengthen `refresh_seconds` if this keeps happening. |
 | No indicator in the top bar | Check the extension: `gnome-extensions enable ubuntu-appindicators@ubuntu.com` (on Wayland, log out and back in after enabling it). |
-| `ValueError: Namespace AyatanaAppIndicator3 not available` | Install `gir1.2-ayatanaappindicator3-0.1` (see Requirements) and make sure you run `/usr/bin/python3`, not a virtualenv's Python. |
+| `claude-usage-indicator: already running` | One is already in the top bar. To replace it, quit it from its menu first, or run `./install.sh`, which restarts it. |
 
-The usage endpoint is the one Claude Code itself uses, but it is not a documented public API, so a future change on Anthropic's side may need a small update to `parse_limit()` in `claude_usage_indicator.py`.
+The usage endpoint is the one Claude Code itself uses, but it is not a documented public API, so a future change on Anthropic's side may need a small update to `parse_limit()` in `src/main.rs`.
 
 ## Files
 
-- `claude_usage_indicator.py`: the indicator (and the `--once` terminal mode)
+- `src/main.rs`: the indicator (and the `--once` terminal mode)
+- `Cargo.toml`, `Cargo.lock`: the Rust package and its pinned dependency versions
 - `claude-usage.svg`: the top-bar icon
 - `config.example.json`: example configuration
-- `install.sh`: installs it for the current user, starts it at login and starts it now
+- `install.sh`: builds and installs it for the current user, starts it at login and starts it now
 - `LICENSE`: the MIT license
 
 ## License
