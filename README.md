@@ -136,3 +136,8 @@ The usage endpoint is the one Claude Code itself uses, but it is not a documente
 - `claude-usage.svg`: the top-bar icon
 - `config.example.json`: example configuration
 - `install.sh`: installs it for the current user, starts it at login and starts it now
+- `LICENSE`: the MIT license
+
+## License
+
+MIT. See [LICENSE](LICENSE).
