@@ -1,0 +1,7 @@
+{
+  "refresh_seconds": 300,
+  "accounts": [
+    {"name": "Work", "config_dir": "~/.claude"},
+    {"name": "Personal", "config_dir": "~/.claude-personal"}
+  ]
+}
