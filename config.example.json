@@ -2,6 +2,8 @@
   "refresh_seconds": 300,
   "accounts": [
     {"name": "Work", "config_dir": "~/.claude"},
-    {"name": "Personal", "config_dir": "~/.claude-personal"}
+    {"name": "Personal", "config_dir": "~/.claude-personal"},
+    {"name": "Codex", "provider": "codex", "config_dir": "~/.codex"},
+    {"name": "Antigravity", "provider": "antigravity"}
   ]
 }

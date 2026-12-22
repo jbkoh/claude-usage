@@ -30,7 +30,7 @@ cat > "$DESKTOP_FILE" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Claude Usage Indicator
-Comment=Show the plan usage of several Claude accounts in the top bar
+Comment=Show the plan usage of Claude, Codex and Antigravity accounts in the top bar
 Exec=$APP_DIR/claude-usage-indicator
 Icon=$APP_DIR/claude-usage.svg
 Terminal=false

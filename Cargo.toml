@@ -2,7 +2,7 @@
 name = "claude-usage-indicator"
 version = "0.2.0"
 edition = "2024"
-description = "Ubuntu/GNOME top-bar indicator showing Claude plan usage for several accounts"
+description = "Ubuntu/GNOME top-bar indicator showing Claude, Codex and Antigravity plan usage for several accounts"
 license = "MIT"
 
 [dependencies]
